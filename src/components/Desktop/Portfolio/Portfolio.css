@@ -1,13 +1,24 @@
 .desktop-content-app {
-  margin-top: 4px;
-  margin-bottom: 30px;
-  margin-left: 18%;
-  width: 100vw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 4px 24px 30px;
   cursor: default;
 }
 
 .desktop-col {
-  padding-left: 0vw;
-  width: 23.33vw;
-  display: inline-block;
+  width: 260px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.desktop-certification-badge {
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+}
+
+.desktop-certification-name {
+  margin: 8px 0 0;
 }

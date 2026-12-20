@@ -2,6 +2,7 @@ import "./Job.css";
 
 import logoAFS from "../../../img/SVG/accenture.svg";
 import logoMobomo from "../../../img/SVG/mobomo.svg";
+import logoMitre from "../../../img/PNG/mitre_logo.png";
 
 const Job = () => {
   return (
@@ -9,8 +10,42 @@ const Job = () => {
       <div className="desktop-work-card">
         <div className="desktop-logos">
           <img
+            src={logoMitre}
+            alt="MITRE logo"
+            width="160px"
+            height="160px"
+          />
+        </div>
+        <div className="desktop-work-title">
+          <b data-testid="job-MITRE">MITRE</b>
+          <br />
+          <b data-testid="job-MITRE-SA">
+            San Antonio, TX - <i>Current</i>
+          </b>
+        </div>
+        <div className="desktop-justify-text">
+          <p className="desktop-work-text role" data-testid="job-MITRE-heading">
+            Senior Cloud &amp; Data Engineer
+          </p>
+          <ul className="desktop-ul-nobuff">
+            <li className="desktop-work-text" data-testid="job-MITRE-bullet1">
+              Delivered distributed query solution.
+            </li>
+            <li className="desktop-work-text" data-testid="job-MITRE-bullet2">
+              Provided frontend solution for Kubernetes management.
+            </li>
+            <li className="desktop-work-text" data-testid="job-MITRE-bullet3">
+              Built, optimized, and integrated Docker images into automated
+              CI/CD pipelines.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="desktop-work-card">
+        <div className="desktop-logos">
+          <img
             src={logoMobomo}
-            alt="Robert Half logo"
+            alt="Mobomo logo"
             width="160px"
             height="160px"
           />
