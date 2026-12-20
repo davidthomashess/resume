@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import "./Resume.css";
 
 import Header from "./Desktop/Header/Header";
@@ -20,166 +20,165 @@ import MobilePortfolio from "./Mobile/Portfolio/Portfolio";
 import MobileJob from "./Mobile/Job/Job";
 import content from "./Resume.json";
 
-import {
-  SizeSkill,
-  SizePort,
-  SizeEdu,
-  SizeJob,
-  SelectedSkill,
-  SelectedPort,
-  SelectedEdu,
-  SelectedJob,
-  ToggleSkill,
-  TogglePort,
-  ToggleEdu,
-  ToggleJob,
-} from "../../types/resume";
-import React from "react";
-
 const { headers } = content;
-const { toggles } = content;
 const { tablet, mobile } = content.window;
 
-const Resume = () => {
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [sizeSkill, setSizeSkill] = useState<SizeSkill>();
-  const [sizePort, setSizePort] = useState<SizePort>();
-  const [sizeEdu, setSizeEdu] = useState<SizeEdu>();
-  const [sizeJob, setSizeJob] = useState<SizeJob>();
+type SectionId = "skills" | "education" | "certifications" | "experience";
 
-  const handleResize = () => setWindowWidth(window.innerWidth);
+type AccordionSectionProps = {
+  children: ReactNode;
+  className: string;
+  id: SectionId;
+  isOpen: boolean;
+  onToggle: (id: SectionId) => void;
+  testId?: string;
+  title: string;
+};
+
+const AccordionSection = ({
+  children,
+  className,
+  id,
+  isOpen,
+  onToggle,
+  testId,
+  title,
+}: AccordionSectionProps) => {
+  const buttonId = `${id}-accordion-button`;
+  const panelId = `${id}-accordion-panel`;
+
+  return (
+    <section className={className}>
+      <h2 className="accordion-heading">
+        <button
+          id={buttonId}
+          type="button"
+          className="title"
+          aria-controls={panelId}
+          aria-expanded={isOpen}
+          data-testid={testId}
+          onClick={() => onToggle(id)}
+        >
+          <span className="title-label">{title}</span>
+          <span className="title-icon" aria-hidden="true">
+            {isOpen ? "−" : "+"}
+          </span>
+        </button>
+      </h2>
+      <div
+        id={panelId}
+        className={`content${isOpen ? " is-open" : ""}`}
+        role="region"
+        aria-hidden={!isOpen}
+        aria-labelledby={buttonId}
+      >
+        <div className="content-inner">{children}</div>
+      </div>
+    </section>
+  );
+};
+
+const Resume = () => {
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
+  const [openSections, setOpenSections] = useState<Set<SectionId>>(
+    () => new Set(),
+  );
 
   useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+
     window.addEventListener("resize", handleResize);
-
-    if (windowWidth >= tablet) {
-      //
-      setSizeSkill(<Skills />);
-      setSizePort(<Portfolio />);
-      setSizeEdu(<Education />);
-      setSizeJob(<Job />);
-    }
-    if (windowWidth < tablet) {
-      setSizeSkill(<TabletSkills />);
-      setSizePort(<TabletPortfolio />);
-      setSizeEdu(<TabletEducation />);
-      setSizeJob(<TabletJob />);
-    }
-    if (windowWidth < mobile) {
-      setSizeSkill(<MobileSkills />);
-      setSizePort(<MobilePortfolio />);
-      setSizeEdu(<MobileEducation />);
-      setSizeJob(<MobileJob />);
-    }
-
     return () => window.removeEventListener("resize", handleResize);
-  }, [windowWidth]);
+  }, []);
 
-  const [selectedSkill, setSelectedSkill] = useState<SelectedSkill>(null);
-  const [selectedPort, setSelectedPort] = useState<SelectedPort>(null);
-  const [selectedEdu, setSelectedEdu] = useState<SelectedEdu>(null);
-  const [selectedJob, setSelectedJob] = useState<SelectedJob>(null);
+  const toggleSection = (id: SectionId) => {
+    setOpenSections((currentSections) => {
+      const nextSections = new Set(currentSections);
 
-  const toggleSkill: ToggleSkill = (checkSkill) =>
-    selectedSkill === checkSkill
-      ? setSelectedSkill(null)
-      : setSelectedSkill(checkSkill);
+      if (nextSections.has(id)) {
+        nextSections.delete(id);
+      } else {
+        nextSections.add(id);
+      }
 
-  const togglePort: TogglePort = (checkPort) =>
-    selectedPort === checkPort
-      ? setSelectedPort(null)
-      : setSelectedPort(checkPort);
+      return nextSections;
+    });
+  };
 
-  const toggleEdu: ToggleEdu = (checkEdu) =>
-    selectedEdu === checkEdu ? setSelectedEdu(null) : setSelectedEdu(checkEdu);
+  const isMobile = windowWidth < mobile;
+  const isTablet = windowWidth < tablet && !isMobile;
 
-  const toggleJob: ToggleJob = (checkJob) =>
-    selectedJob === checkJob ? setSelectedJob(null) : setSelectedJob(checkJob);
+  const SkillsComponent = isMobile
+    ? MobileSkills
+    : isTablet
+      ? TabletSkills
+      : Skills;
+  const EducationComponent = isMobile
+    ? MobileEducation
+    : isTablet
+      ? TabletEducation
+      : Education;
+  const PortfolioComponent = isMobile
+    ? MobilePortfolio
+    : isTablet
+      ? TabletPortfolio
+      : Portfolio;
+  const JobComponent = isMobile ? MobileJob : isTablet ? TabletJob : Job;
 
   return (
     <div className="wrapper">
       <div className="accordion">
         <div className="topHalf">
-          <div className="header">
+          <header className="header">
             <Header />
-          </div>
-          <div className="contents">
-            <div className="itemSkill">
-              <div className="title" onClick={() => toggleSkill(toggles.skill)}>
-                <div className="titlePadding">
-                  <h2>{headers.skill}</h2>
-                </div>
-                <span>{selectedSkill === "skill" ? "-" : "+"}</span>
-              </div>
-              <div
-                className={
-                  selectedSkill === "skill" ? "content showSkill" : "content"
-                }
-              >
-                {sizeSkill}
-              </div>
-            </div>
+          </header>
+          <main className="contents">
+            <AccordionSection
+              id="skills"
+              title={headers.skill}
+              className="itemSkill"
+              isOpen={openSections.has("skills")}
+              onToggle={toggleSection}
+            >
+              <SkillsComponent />
+            </AccordionSection>
 
-            <div className="itemEdu">
-              <div
-                className="title"
-                onClick={() => toggleEdu(toggles.edu)}
-                data-testid="toggle-edu-accord"
-              >
-                <div className="titlePadding">
-                  <h2>{headers.edu}</h2>
-                </div>
-                <span>{selectedEdu === "edu" ? "-" : "+"}</span>
-              </div>
-              <div
-                className={
-                  selectedEdu === "edu" ? "content showEdu" : "content"
-                }
-              >
-                {sizeEdu}
-              </div>
-            </div>
+            <AccordionSection
+              id="education"
+              title={headers.edu}
+              className="itemEdu"
+              isOpen={openSections.has("education")}
+              onToggle={toggleSection}
+              testId="toggle-edu-accord"
+            >
+              <EducationComponent />
+            </AccordionSection>
 
-            <div className="itemPort">
-              <div className="title" onClick={() => togglePort(toggles.app)}>
-                <div className="titlePadding">
-                  <h2>{headers.app}</h2>
-                </div>
-                <span>{selectedPort === "port" ? "-" : "+"}</span>
-              </div>
-              <div
-                className={
-                  selectedPort === "port" ? "content showPort" : "content"
-                }
-              >
-                {sizePort}
-              </div>
-            </div>
+            <AccordionSection
+              id="certifications"
+              title={headers.app}
+              className="itemPort"
+              isOpen={openSections.has("certifications")}
+              onToggle={toggleSection}
+            >
+              <PortfolioComponent />
+            </AccordionSection>
 
-            <div className="itemJob">
-              <div
-                className="title"
-                onClick={() => toggleJob(toggles.exp)}
-                data-testid="toggle-job-accord"
-              >
-                <div className="titlePadding">
-                  <h2>{headers.exp}</h2>
-                </div>
-                <span>{selectedJob === "job" ? "-" : "+"}</span>
-              </div>
-              <div
-                className={
-                  selectedJob === "job" ? "content showJob" : "content"
-                }
-              >
-                {sizeJob}
-              </div>
-            </div>
-          </div>
+            <AccordionSection
+              id="experience"
+              title={headers.exp}
+              className="itemJob"
+              isOpen={openSections.has("experience")}
+              onToggle={toggleSection}
+              testId="toggle-job-accord"
+            >
+              <JobComponent />
+            </AccordionSection>
+          </main>
         </div>
-        <div className="footer">
+        <footer className="footer">
           <Footer />
-        </div>
+        </footer>
       </div>
     </div>
   );

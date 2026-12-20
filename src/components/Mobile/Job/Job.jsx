@@ -2,6 +2,7 @@ import React, { useState } from "react";
 
 import "./Job.css";
 
+import logoMitre from "../../../img/PNG/mitre_logo.png";
 import logoMobomo from "../../../img/SVG/mobomo.svg";
 import logoAFS from "../../../img/SVG/accenture.svg";
 
@@ -11,17 +12,61 @@ const Job = () => {
   const active = "active-tab-color-mobile workButton-mobile";
   const inactive = "inactive-tab-color-mobile workButton-mobile";
 
+  const [mitreActive, setMitreActive] = useState(inactive);
   const [mobomoActive, setMobomoActive] = useState(inactive);
   const [afsActive, setAfsActive] = useState(inactive);
 
   const options = {
+    mitre: "mitre",
     mobomo: "mobomo",
     afs: "afs",
   };
 
   const activeSwitcher = (option) => {
+    setMitreActive(() => (option === options.mitre ? active : inactive));
     setMobomoActive(() => (option === options.mobomo ? active : inactive));
     setAfsActive(() => (option === options.afs ? active : inactive));
+  };
+
+  const mitre = () => {
+    activeSwitcher(options.mitre);
+    setPage(
+      <div className="mobile-work-card">
+        <div className="mobile-work-logos">
+          <img
+            src={logoMitre}
+            alt="MITRE logo"
+            width="160px"
+            height="160px"
+          />
+        </div>
+        <div className="workMobile-work-title">
+          <b>MITRE</b>
+          <br />
+          <b>
+            San Antonio, TX - <i>Current</i>
+          </b>
+        </div>
+        <br />
+        <p className="mobile-work-text mobile-work-title">
+          Senior Cloud &amp; Data Engineer
+        </p>
+        <div className="workMobile-justify-text">
+          <ul className="workMobile-ul-nobuff">
+            <li className="mobile-work-text">
+              Delivered distributed query solution.
+            </li>
+            <li className="mobile-work-text">
+              Provided frontend solution for Kubernetes management.
+            </li>
+            <li className="mobile-work-text">
+              Built, optimized, and integrated Docker images into automated
+              CI/CD pipelines.
+            </li>
+          </ul>
+        </div>
+      </div>
+    );
   };
 
   const mobomo = () => {
@@ -31,7 +76,7 @@ const Job = () => {
         <div className="mobile-work-logos">
           <img
             src={logoMobomo}
-            alt="Robert Half logo"
+            alt="Mobomo logo"
             width="160px"
             height="160px"
           />
@@ -70,7 +115,7 @@ const Job = () => {
         <div className="mobile-work-logos">
           <img
             src={logoAFS}
-            alt="Robert Half logo"
+            alt="Accenture Federal Services logo"
             width="160px"
             height="160px"
           />
@@ -108,6 +153,9 @@ const Job = () => {
       <div className="workInnerContent-mobile">
         <div className="workInnerContentButtons-mobile">
           <div className="workButtons-rows-mobile">
+            <div className={mitreActive} onClick={mitre}>
+              MITRE
+            </div>
             <div className={mobomoActive} onClick={mobomo}>
               Mobomo
             </div>
