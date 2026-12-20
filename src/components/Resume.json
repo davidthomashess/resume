@@ -2,7 +2,7 @@
   "headers": {
     "skill": "SKILLS",
     "edu": "EDUCATION",
-    "app": "APPS",
+    "app": "CERTIFICATIONS",
     "exp": "EXPERIENCE"
   },
   "toggles": {

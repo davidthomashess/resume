@@ -1,87 +1,77 @@
-import React, { useState } from 'react'
+import { useState } from "react";
 
-import Calculator from './Calculator/Calculator'
-import ColorPicker from './ColorPicker/ColorPicker'
-// import TicTacToe from './TicTacToe/TicTacToe'
+import "./Portfolio.css";
 
-import './Portfolio.css'
+import badgeSapC02 from "../../../img/PNG/SAP-C02.png";
+import badgeSaaC03 from "../../../img/PNG/SAA-003.png";
+import badgeCka from "../../../img/PNG/CKA.png";
+import badgeTerraform from "../../../img/PNG/HCTA0-003.png";
+
+const certifications = [
+  {
+    code: "SAP-C02",
+    name: "AWS Certified Solutions Architect – Professional",
+    image: badgeSapC02,
+  },
+  {
+    code: "SAA-C03",
+    name: "AWS Certified Solutions Architect – Associate",
+    image: badgeSaaC03,
+  },
+  {
+    code: "CKA",
+    name: "Certified Kubernetes Administrator",
+    image: badgeCka,
+  },
+  {
+    code: "HCTA0-003",
+    name: "HashiCorp Certified: Terraform Associate (003)",
+    image: badgeTerraform,
+  },
+];
 
 const Portfolio = () => {
-  const [page, setPage] = useState()
-  
-  const active = 'active-tab-color-mobile appsButton-mobile'
-  const inactive = 'inactive-tab-color-mobile appsButton-mobile'
-  
-  const [calcActive, setCalcActive] = useState(inactive)
-  const [colorPickActive, setColorPickActive] = useState(inactive)
-  // const [tictactoeActive, setTictactoeActive] = useState(inactive)
-  
-  const options = {
-    calc: "calc",
-    colorPick: "colorPick",
-    tictactoe: "tictactoe",
-  }
-  
-  const activeSwitcher = (option) => {
-    setCalcActive(() => option === options.calc ? active : inactive)
-    setColorPickActive(() => option === options.colorPick ? active : inactive)
-    // setTictactoeActive(() => option === options.tictactoe ? active : inactive)
-  }
-  
-  const calc = () => {
-    activeSwitcher(options.calc)
-    setPage(
-      <div className="appsMobile-col">
-        <h3>iPhone Calculator</h3>
-        <div className="appsMobile-blockCenter"><Calculator /></div>
-      </div>
-    )
-  }
-  
-  const colorPick = () => {
-    activeSwitcher(options.colorPick)
-    setPage(
-      <div className="appsMobile-col">
-        <h3>Color Picker</h3>
-        <div className="appsMobile-blockCenter"><ColorPicker /></div>
-      </div>
-    )
-  }
-  
-  // const tictactoe = () => {
-  //   activeSwitcher(options.tictactoe)
-  //   setPage(
-  //     <div className="appsMobile-col">
-  //       <h3>Tic-Tac-Toe</h3>
-  //       <div className="appsMobile-blockCenter"><TicTacToe /></div>
-  //     </div>
-  //   )
-  // }
-  
+  const [selectedCode, setSelectedCode] = useState();
+  const selectedCertification = certifications.find(
+    (certification) => certification.code === selectedCode,
+  );
+
   return (
     <div className="mobile-content-apps">
       <div className="appsInnerContentButtons-mobile">
-        <div className="appsButtons-rows-mobile">
-          <div className="appsPadding-mobile">
-            <div className={calcActive} onClick={calc}>Calculator</div>
+        {certifications.map((certification) => (
+          <div className="appsButtons-rows-mobile" key={certification.code}>
+            <div className="appsPadding-mobile">
+              <div
+                className={`${
+                  selectedCode === certification.code
+                    ? "active-tab-color-mobile"
+                    : "inactive-tab-color-mobile"
+                } appsButton-mobile`}
+                onClick={() => setSelectedCode(certification.code)}
+              >
+                {certification.code}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="appsButtons-rows-mobile">
-          <div className="appsPadding-mobile">
-            <div className={colorPickActive} onClick={colorPick}>Pick a Color</div>
+        ))}
+        {selectedCertification && (
+          <div className="appsMobile-beCenter">
+            <div className="appsMobile-col">
+              <img
+                className="mobile-certification-badge"
+                src={selectedCertification.image}
+                alt={`${selectedCertification.name} badge`}
+              />
+              <h3 className="mobile-certification-name">
+                {selectedCertification.name}
+              </h3>
+            </div>
           </div>
-        </div>
-        {/* <div className="appsButtons-rows-mobile">
-          <div className="appsPadding-mobile">
-            <div className={tictactoeActive} onClick={tictactoe}>Tic-Tac-Toe</div>
-          </div>
-        </div> */}
-        <div className="appsMobile-beCenter">
-          {page}
-        </div>
+        )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Portfolio
+export default Portfolio;
